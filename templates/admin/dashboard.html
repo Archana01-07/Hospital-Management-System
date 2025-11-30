@@ -1,0 +1,242 @@
+{% extends "base.html" %}
+
+{% block content %}
+<nav class="navbar navbar-dark bg-primary mb-4">
+    <div class="container">
+        <span class="navbar-brand">Admin Dashboard</span>
+        <div>
+            <a href="/admin/edit_profile" class="btn btn-outline-light me-2">Edit Profile</a>
+            <a href="/logout" class="btn btn-warning">Logout</a>
+        </div>
+    </div>
+</nav>
+
+<h2 class="mb-4">Hospital Overview</h2>
+
+<div class="row mb-3">
+    <div class="col-md-6">
+        <form method="GET" action="/admin">
+            <div class="input-group">
+                <input type="text" name="search" class="form-control" placeholder="Search doctors or patients..." value="{{ search_query }}">
+                <button class="btn btn-primary" type="submit">Search</button>
+                {% if search_query %}
+                <a href="/admin" class="btn btn-secondary">Clear</a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card stats-card text-white bg-primary">
+            <div class="card-body text-center">
+                <h3>{{ doctor_count }}</h3>
+                <p>Total Doctors</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stats-card text-white bg-success">
+            <div class="card-body text-center">
+                <h3>{{ patient_count }}</h3>
+                <p>Total Patients</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stats-card text-white bg-warning">
+            <div class="card-body text-center">
+                <h3>{{ appointment_count }}</h3>
+                <p>Total Appointments</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Doctors List</h5>
+            </div>
+            <div class="card-body">
+                {% for doctor in doctors %}
+                <div class="d-flex justify-content-between align-items-center border-bottom py-2">
+                    <div>
+                        <strong>Dr. {{ doctor.first_name }} {{ doctor.last_name }}</strong>
+                        <br>
+                        <small class="text-muted">{{ doctor.specialization }}</small>
+                        {% if doctor.is_blacklisted %}
+                        <span class="badge bg-danger ms-2">Blacklisted</span>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <a href="/admin/edit_user/{{ doctor.user_id }}" class="btn btn-sm btn-info">Edit</a>
+                        <a href="/admin/toggle_blacklist/{{ doctor.user_id }}" 
+                           class="btn btn-sm btn-warning"
+                           onclick="return confirm('Are you sure?')">
+                           {{ 'Activate' if doctor.is_blacklisted else 'Blacklist' }}
+                        </a>
+                        <a href="/admin/delete_user/{{ doctor.user_id }}" 
+                           class="btn btn-sm btn-danger"
+                           onclick="return confirm('Delete this doctor?')">
+                           Delete
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="card mt-4">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">Add New Doctor</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="/admin/add_doctor">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label>First Name</label>
+                            <input type="text" name="first_name" class="form-control" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label>Last Name</label>
+                            <input type="text" name="last_name" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label>Email</label>
+                        <input type="email" name="email" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label>Phone</label>
+                        <input type="text" name="phone" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label>Specialization</label>
+                        <input type="text" name="specialization" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label>Department</label>
+                        <select name="dept_id" class="form-control" required>
+                            {% for dept in departments %}
+                            <option value="{{ dept.dept_id }}">{{ dept.dept_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label>Experience (Years)</label>
+                        <input type="number" name="experience" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label>Qualifications</label>
+                        <textarea name="qualifications" class="form-control" rows="3" required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-success">Add Doctor</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">Patients List</h5>
+            </div>
+            <div class="card-body">
+                {% for patient in patients %}
+                <div class="d-flex justify-content-between align-items-center border-bottom py-2">
+                    <div>
+                        <strong>{{ patient.first_name }} {{ patient.last_name }}</strong>
+                        {% if patient.is_blacklisted %}
+                        <span class="badge bg-danger ms-2">Blacklisted</span>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <a href="/admin/edit_user/{{ patient.user_id }}" class="btn btn-sm btn-info">Edit</a>
+                        <a href="/admin/toggle_blacklist/{{ patient.user_id }}" 
+                           class="btn btn-sm btn-warning"
+                           onclick="return confirm('Are you sure?')">
+                           {{ 'Activate' if patient.is_blacklisted else 'Blacklist' }}
+                        </a>
+                        <a href="/admin/delete_user/{{ patient.user_id }}" 
+                           class="btn btn-sm btn-danger"
+                           onclick="return confirm('Delete this patient?')">
+                           Delete
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="card mt-4">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">All Appointments</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Patient</th>
+                            <th>Doctor</th>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for app in appointments %}
+                        <tr>
+                            <td>{{ app.app_id }}</td>
+                            <td>
+                                {% for patient in patients %}
+                                    {% if patient.user_id == app.patient_id %}
+                                        {{ patient.first_name }} {{ patient.last_name }}
+                                    {% endif %}
+                                {% endfor %}
+                            </td>
+                            <td>
+                                {% for doctor in doctors %}
+                                    {% if doctor.user_id == app.doctor_id %}
+                                        Dr. {{ doctor.first_name }} {{ doctor.last_name }}
+                                    {% endif %}
+                                {% endfor %}
+                            </td>
+                            <td>{{ app.date }}</td>
+                            <td>{{ app.time }}</td>
+                            <td>
+                                <span class="badge bg-{{ 'success' if app.status == 'Completed' else 'warning' }}">
+                                    {{ app.status }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card mt-4">
+            <div class="card-header bg-warning text-white">
+                <h5 class="mb-0">Add Department</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="/admin/add_department">
+                    <div class="mb-3">
+                        <label>Department Name</label>
+                        <input type="text" name="dept_name" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label>Description</label>
+                        <textarea name="dept_description" class="form-control" rows="3" required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-warning">Add Department</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

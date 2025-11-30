@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block content %}
+<nav class="navbar navbar-dark bg-info mb-4">
+    <div class="container">
+        <span class="navbar-brand">Welcome {{ user.first_name }}</span>
+        <div>
+            <a href="/patient/edit_profile" class="btn btn-outline-light me-2">Edit Profile</a>
+            <a href="/logout" class="btn btn-warning">Logout</a>
+        </div>
+    </div>
+</nav>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">Hospital Departments</h5>
+            </div>
+            <div class="card-body">
+                {% for dept in departments %}
+                <div class="mb-2">
+                    <strong>{{ dept.dept_name }}</strong>
+                    <a href="/patient/department/{{ dept.dept_id }}" class="btn btn-sm btn-primary float-end">View Details</a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="card mt-4">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">Book New Appointment</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="/patient/book_appointment">
+                    <div class="mb-3">
+                        <label>Select Doctor</label>
+                        <select name="doctor_id" class="form-control" required>
+                            <option value="">Choose Doctor</option>
+                            {% for doctor in doctors %}
+                            <option value="{{ doctor.user_id }}">Dr. {{ doctor.first_name }} {{ doctor.last_name }} - {{ doctor.specialization }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label>Appointment Date</label>
+                        <input type="date" name="date" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label>Appointment Time</label>
+                        <input type="time" name="time" class="form-control" required>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100">Book Appointment</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-warning text-white">
+                <h5 class="mb-0">My Appointments</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Doctor</th>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for app in appointments %}
+                        <tr>
+                            <td>{{ app.app_id }}</td>
+                            <td>
+                                {% for doctor in doctors %}
+                                    {% if doctor.user_id == app.doctor_id %}
+                                        Dr. {{ doctor.first_name }} {{ doctor.last_name }}
+                                    {% endif %}
+                                {% endfor %}
+                            </td>
+                            <td>{{ app.date }}</td>
+                            <td>{{ app.time }}</td>
+                            <td>
+                                <span class="badge bg-{{ 'success' if app.status == 'Completed' else 'warning' }}">
+                                    {{ app.status }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if app.status == 'Booked' %}
+                                <a href="/patient/cancel_appointment/{{ app.app_id }}" 
+                                   class="btn btn-sm btn-danger"
+                                   onclick="return confirm('Cancel this appointment?')">
+                                   Cancel
+                                </a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card mt-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">My Medical History</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Visit No.</th>
+                            <th>Visit Type</th>
+                            <th>Tests Done</th>
+                            <th>Diagnosis</th>
+                            <th>Prescription</th>
+                            <th>Medicines</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for record in history %}
+                        <tr>
+                            <td>{{ record.history_id }}</td>
+                            <td>{{ record.visit_type }}</td>
+                            <td>{{ record.tests_done }}</td>
+                            <td>{{ record.diagnosis }}</td>
+                            <td>{{ record.prescription }}</td>
+                            <td>{{ record.medicines }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

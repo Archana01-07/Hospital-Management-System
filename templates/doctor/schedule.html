@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block content %}
+<nav class="navbar navbar-dark bg-success mb-4">
+    <div class="container">
+        <span class="navbar-brand">My Schedule - Dr. {{ user.first_name }}</span>
+        <a href="/doctor" class="btn btn-warning">Back to Dashboard</a>
+    </div>
+</nav>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">My Availability</h5>
+            </div>
+            <div class="card-body">
+                {% if availability_slots %}
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Morning Slot</th>
+                            <th>Evening Slot</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for slot in availability_slots %}
+                        <tr>
+                            <td>{{ slot.date }}</td>
+                            <td>{{ slot.morning_slot }}</td>
+                            <td>{{ slot.evening_slot }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p>No availability slots set.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">My Appointments</h5>
+            </div>
+            <div class="card-body">
+                {% if appointments %}
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Patient</th>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for app in appointments %}
+                        <tr>
+                            <td>
+                                {% for patient in patients %}
+                                    {% if patient.user_id == app.patient_id %}
+                                        {{ patient.first_name }} {{ patient.last_name }}
+                                    {% endif %}
+                                {% endfor %}
+                            </td>
+                            <td>{{ app.date }}</td>
+                            <td>{{ app.time }}</td>
+                            <td>
+                                <span class="badge bg-{{ 'success' if app.status == 'Completed' else 'warning' }}">
+                                    {{ app.status }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p>No appointments scheduled.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

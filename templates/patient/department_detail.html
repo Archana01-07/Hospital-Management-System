@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block content %}
+<nav class="navbar navbar-dark bg-info mb-4">
+    <div class="container">
+        <span class="navbar-brand">{{ department.dept_name }} Department</span>
+        <a href="/patient" class="btn btn-warning">Back to Dashboard</a>
+    </div>
+</nav>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Department Overview</h5>
+            </div>
+            <div class="card-body">
+                <p>{{ department.dept_description }}</p>
+            </div>
+        </div>
+
+        <div class="card mt-4">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">Available Doctors</h5>
+            </div>
+            <div class="card-body">
+                {% if doctors %}
+                    {% for doctor in doctors %}
+                    <div class="card mb-3">
+                        <div class="card-body">
+                            <h5>Dr. {{ doctor.first_name }} {{ doctor.last_name }}</h5>
+                            <p><strong>Specialization:</strong> {{ doctor.specialization }}</p>
+                            <p><strong>Experience:</strong> {{ doctor.experience }} years</p>
+                            <p><strong>Qualifications:</strong> {{ doctor.qualifications }}</p>
+                            <p><strong>Contact:</strong> {{ doctor.phone }}</p>
+                            <a href="/patient/doctor/{{ doctor.user_id }}" class="btn btn-primary">View Details & Book</a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p>No doctors available in this department.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

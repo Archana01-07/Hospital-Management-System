@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block content %}
+<nav class="navbar navbar-dark bg-success mb-4">
+    <div class="container">
+        <span class="navbar-brand">Update Patient History - {{ patient.first_name }}</span>
+        <a href="/doctor" class="btn btn-warning">Back to Dashboard</a>
+    </div>
+</nav>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Add New Visit Record</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label>Visit Type</label>
+                        <select name="visit_type" class="form-control" required>
+                            <option value="In-person">In-person</option>
+                            <option value="Follow-up">Follow-up</option>
+                            <option value="Emergency">Emergency</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label>Tests Done</label>
+                        <input type="text" name="tests_done" class="form-control" placeholder="ECG, Blood Test, etc.">
+                    </div>
+                    <div class="mb-3">
+                        <label>Diagnosis</label>
+                        <textarea name="diagnosis" class="form-control" rows="3" placeholder="Patient diagnosis..." required></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label>Prescription</label>
+                        <textarea name="prescription" class="form-control" rows="3" placeholder="Treatment plan..." required></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label>Medicines</label>
+                        <textarea name="medicines" class="form-control" rows="3" placeholder="Medicine names and dosage..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100">Save Patient History</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">Previous History</h5>
+            </div>
+            <div class="card-body">
+                {% for record in history %}
+                <div class="border-bottom py-2 mb-2">
+                    <strong>Visit {{ record.history_id }}</strong>
+                    <p class="mb-1"><small>Type: {{ record.visit_type }}</small></p>
+                    <p class="mb-1"><small>Tests: {{ record.tests_done }}</small></p>
+                    <p class="mb-1"><small>Diagnosis: {{ record.diagnosis[:50] }}...</small></p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block content %}
+<nav class="navbar navbar-dark bg-success mb-4">
+    <div class="container">
+        <span class="navbar-brand">Set Availability - Dr. {{ user.first_name }}</span>
+        <a href="/doctor" class="btn btn-warning">Back to Dashboard</a>
+    </div>
+</nav>
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Add Availability Slot</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label>Date</label>
+                        <input type="date" name="date" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label>Morning Slot (e.g., 08:00 - 12:00)</label>
+                        <input type="text" name="morning_slot" class="form-control" placeholder="08:00 - 12:00" required>
+                    </div>
+                    <div class="mb-3">
+                        <label>Evening Slot (e.g., 16:00 - 20:00)</label>
+                        <input type="text" name="evening_slot" class="form-control" placeholder="16:00 - 20:00" required>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100">Add Availability</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card mt-4">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">My Availability Schedule</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Morning Slot</th>
+                            <th>Evening Slot</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for slot in availability_slots %}
+                        <tr>
+                            <td>{{ slot.date }}</td>
+                            <td>{{ slot.morning_slot }}</td>
+                            <td>{{ slot.evening_slot }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

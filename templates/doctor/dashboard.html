@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block content %}
+<nav class="navbar navbar-dark bg-success mb-4">
+    <div class="container">
+        <span class="navbar-brand">Welcome Dr. {{ user.first_name }}</span>
+        <div>
+            <a href="/doctor/edit_profile" class="btn btn-outline-light me-2">Edit Profile</a>
+            <a href="/logout" class="btn btn-warning">Logout</a>
+        </div>
+    </div>
+</nav>
+
+<h2 class="mb-4">Doctor Dashboard</h2>
+
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <a href="/doctor/availability" class="btn btn-success me-2">Set Availability</a>
+                <a href="/doctor/schedule" class="btn btn-info me-2">View Schedule</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">My Appointments</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Patient Name</th>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for app in appointments %}
+                        <tr>
+                            <td>{{ app.app_id }}</td>
+                            <td>
+                                {% for patient in patients %}
+                                    {% if patient.user_id == app.patient_id %}
+                                        {{ patient.first_name }} {{ patient.last_name }}
+                                    {% endif %}
+                                {% endfor %}
+                            </td>
+                            <td>{{ app.date }}</td>
+                            <td>{{ app.time }}</td>
+                            <td>
+                                <span class="badge bg-{{ 'success' if app.status == 'Completed' else 'warning' }}">
+                                    {{ app.status }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if app.status == 'Booked' %}
+                                <a href="/doctor/complete_appointment/{{ app.app_id }}" 
+                                   class="btn btn-sm btn-success"
+                                   onclick="return confirm('Mark as completed?')">
+                                   Complete
+                                </a>
+                                <a href="/doctor/update_history/{{ app.patient_id }}" 
+                                   class="btn btn-sm btn-warning">
+                                   Update History
+                                </a>
+                                {% endif %}
+                                <a href="/doctor/view_history/{{ app.patient_id }}" 
+                                   class="btn btn-sm btn-info">
+                                   View History
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">My Patients</h5>
+            </div>
+            <div class="card-body">
+                {% for patient in patients %}
+                <div class="d-flex justify-content-between align-items-center border-bottom py-2">
+                    <span>{{ patient.first_name }} {{ patient.last_name }}</span>
+                    <div>
+                        <a href="/doctor/update_history/{{ patient.user_id }}" class="btn btn-sm btn-warning">Update</a>
+                        <a href="/doctor/view_history/{{ patient.user_id }}" class="btn btn-sm btn-info">View</a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
